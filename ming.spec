@@ -26,7 +26,6 @@ BuildRequires:	giflib-devel
 BuildRequires:	perl-devel
 BuildRequires:	pkgconfig(freetype2)
 BuildRequires:	pkgconfig(libpng)
-BuildRequires:	pkgconfig(python)
 BuildRequires:	pkgconfig(x11)
 BuildRequires:	pkgconfig(zlib)
 # gotta conflict here, otherwise stuff will be linked against installed libs...
@@ -62,13 +61,6 @@ Requires:	%{libname} = %{version}-%{release}
 %description -n	perl-SWF
 Ming perl module - perl wrapper for the Ming library.
 
-%package -n	python-SWF
-Summary:	Ming python module
-Group:		Development/Python
-
-%description -n	python-SWF
-Python module - python wrapper for the Ming library.
-
 %package -n	%{name}-utils
 Summary:	Ming utilities
 Group:		File tools
@@ -90,8 +82,6 @@ for i in `find . -type d -name CVS`  `find . -type d -name .svn` `find . -type f
     if [ -e "$i" ]; then rm -rf $i; fi >&/dev/null
 done
 
-# fix python
-perl -pi -e "s|/usr/local/include\b|%{_includedir}|g;s|/usr/local/lib\b|%{_libdir}|g" py_ext/setup.py
 autoreconf -fi
 
 %build
@@ -107,20 +97,11 @@ pushd perl_ext
 #    make test
 popd
 
-pushd py_ext
-    env CFLAGS="%{optflags}" %__python2 setup.py build
-popd
-
 %install
 %makeinstall_std
 
 # install the perl extension
 %makeinstall_std -C perl_ext
-
-# install the python extension
-pushd py_ext
-    %__python2 setup.py install --root=%{buildroot}
-popd
 
 # fix docs
 cp perl_ext/README perl_ext.README
@@ -162,12 +143,6 @@ install -m0644 docs/man/*.1 %{buildroot}%{_mandir}/man1/
 %{perl_vendorlib}/*/*.pm
 %{perl_vendorlib}/*/SWF/*.pm
 %{_mandir}/man3*/SWF*
-
-%files -n python-SWF
-%doc py_ext/README
-%{py2_platsitedir}/*.so
-%{py2_platsitedir}/*.py*
-%{py2_platsitedir}/*.egg-info
 
 %files -n %{name}-utils
 %doc util.README
